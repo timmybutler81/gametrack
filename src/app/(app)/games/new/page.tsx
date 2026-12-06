@@ -239,6 +239,15 @@ export default function AddGamePage() {
               placeholder="Enter game title"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault()
+
+                  if (!isSearching) {
+                    handleSearch()
+                  }
+                }
+              }}
             />
 
             <Button

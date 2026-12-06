@@ -1,3 +1,20 @@
+type RawgGame = {
+  id: number
+  name: string
+  background_image: string | null
+  released: string | null
+  platforms:
+    | {
+        platform: {
+          name: string
+        }
+      }[]
+    | null
+  genres: {
+    name: string
+  }[]
+}
+
 export async function searchRawgGames(searchTerm: string) {
   const apiKey = process.env.RAWG_API_KEY
 
@@ -17,5 +34,20 @@ export async function searchRawgGames(searchTerm: string) {
     throw new Error(`RAWG request failed: ${response.status}`)
   }
 
-  return response.json()
+  const data = await response.json()
+
+  if (!Array.isArray(data.results)) {
+    throw new Error("Invalid RAWG search response")
+  }
+
+  return data.results.map((game: RawgGame) => ({
+    id: game.id,
+    name: game.name,
+    developer: null,
+    image: game.background_image,
+    released: game.released,
+    platforms: game.platforms?.map((item) => item.platform.name) ?? [],
+    genres: game.genres?.map((genre) => genre.name) ?? [],
+    manual: false,
+  }))
 }
