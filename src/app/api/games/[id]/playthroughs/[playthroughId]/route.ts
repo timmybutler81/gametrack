@@ -167,6 +167,32 @@ export async function PATCH(
       )
     }
 
+    if (dateEnded) {
+      if (dateEnded < dateStarted) {
+        return NextResponse.json(
+          {
+            error: "Your end date cannot be before your start date",
+          },
+          {
+            status: 400,
+          }
+        )
+      }
+    }
+
+    if (hoursPlayed != null) {
+      if (hoursPlayed < 0) {
+        return NextResponse.json(
+          {
+            error: "Hours played must be positive",
+          },
+          {
+            status: 400,
+          }
+        )
+      }
+    }
+
     const updatedPlaythrough = await prisma.playthrough.update({
       where: {
         id: playthroughRecordId,
